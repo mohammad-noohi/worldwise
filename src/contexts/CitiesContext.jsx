@@ -1,0 +1,65 @@
+import { createContext, useContext, useState, useEffect } from "react";
+
+// This is global remote state data because we handle it by context API which can access in whole of application and use useEffect and fetch to recive data from remote API
+
+const BASE_URL = "http://localhost:9000";
+
+const CitiesContext = createContext();
+
+function CitiesProvider({ children }) {
+  // state management
+  const [cities, setCitites] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [currentCity, setCurrentCity] = useState({});
+
+  useEffect(() => {
+    async function fetchCities() {
+      try {
+        setIsLoading(true);
+        const res = await fetch(`${BASE_URL}/cities`);
+        const data = await res.json();
+        setCitites(data);
+      } catch (err) {
+        console.log("There was an error to loading cities ...", err);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    fetchCities();
+  }, []);
+
+  async function getCity(id) {
+    try {
+      setIsLoading(true);
+      const resp = await fetch(`${BASE_URL}/cities/${id}`);
+      const data = await resp.json();
+      setCurrentCity(data);
+    } catch (err) {
+      console.log("Can't get city data", err);
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  return <CitiesContext.Provider value={{ cities, isLoading, currentCity, getCity }}>{children}</CitiesContext.Provider>;
+}
+
+// Custom Hook to use Cities Context
+function useCities() {
+  const context = useContext(CitiesContext);
+  if (context === undefined) throw new Error("you use citiesContext outside of provider");
+  return context;
+}
+
+export { CitiesProvider, useCities };
+
+/* 
+
+1. create a context
+2. define a provider component => state management & useEffect , ... and passed value
+3. define custom hook to use this context every where that we want.
+
+
+
+*/
