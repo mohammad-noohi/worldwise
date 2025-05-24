@@ -42,7 +42,30 @@ function CitiesProvider({ children }) {
     }
   }
 
-  return <CitiesContext.Provider value={{ cities, isLoading, currentCity, getCity }}>{children}</CitiesContext.Provider>;
+  async function createCity(newCity) {
+    try {
+      setIsLoading(true);
+      const res = await fetch(`${BASE_URL}/cities`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(newCity),
+      });
+
+      if (!res.ok) throw new Error("Cant add new city.something is wrong in form.jsx");
+
+      const data = await res.json();
+      // we update the cities manualy ( or use react query)
+      setCitites(cities => [...cities, data]);
+    } catch (err) {
+      console.err(err);
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  return <CitiesContext.Provider value={{ cities, isLoading, currentCity, getCity, createCity }}>{children}</CitiesContext.Provider>;
 }
 
 // Custom Hook to use Cities Context
@@ -59,7 +82,5 @@ export { CitiesProvider, useCities };
 1. create a context
 2. define a provider component => state management & useEffect , ... and passed value
 3. define custom hook to use this context every where that we want.
-
-
 
 */
