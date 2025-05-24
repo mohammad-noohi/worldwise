@@ -65,7 +65,25 @@ function CitiesProvider({ children }) {
     }
   }
 
-  return <CitiesContext.Provider value={{ cities, isLoading, currentCity, getCity, createCity }}>{children}</CitiesContext.Provider>;
+  async function removeCity(id) {
+    try {
+      setIsLoading(true);
+      const resp = await fetch(`${BASE_URL}/cities/${id}`, {
+        method: "DELETE",
+      });
+
+      if (!resp.ok) throw new Error("There was an errro deleting city.");
+
+      // we updata the cities manually but we do this with react query
+      setCitites(cities => cities.filter(city => city.id !== id));
+    } catch (err) {
+      console.log(err);
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  return <CitiesContext.Provider value={{ cities, isLoading, currentCity, getCity, createCity, removeCity }}>{children}</CitiesContext.Provider>;
 }
 
 // Custom Hook to use Cities Context
