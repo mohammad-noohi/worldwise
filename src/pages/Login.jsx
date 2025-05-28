@@ -1,12 +1,25 @@
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import PageNav from "../components/PageNav";
 import styles from "./Login.module.css";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useAuth } from "../contexts/FakeAuthContext";
 
 export default function Login() {
   // PRE-FILL FOR DEV PURPOSES
   const [email, setEmail] = useState("jack@example.com");
   const [password, setPassword] = useState("qwerty");
+  const { login, isAuthonicated } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    console.log(isAuthonicated);
+    if (isAuthonicated) navigate("/app");
+  }, [isAuthonicated, navigate]);
+
+  function handleClick(e) {
+    e.preventDefault();
+    login(email, password);
+  }
 
   return (
     <main className={styles.login}>
@@ -23,9 +36,9 @@ export default function Login() {
         </div>
 
         <div>
-          <Link to="/app" className="cta">
+          <button className="cta" onClick={handleClick}>
             login
-          </Link>
+          </button>
         </div>
       </form>
     </main>

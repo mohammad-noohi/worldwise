@@ -35,6 +35,18 @@
         "lat": "32.702739289342404",
         "lng": "51.657826819878814"
       }
+    },
+    {
+      "id": "1325",
+      "cityName": "Shahrak-e Qiamdasht",
+      "country": "Iran (Islamic Republic of)",
+      "emoji": "IR",
+      "date": "2025-05-26T10:14:17.477Z",
+      "notes": "some notes",
+      "position": {
+        "lat": "35.567980458012094",
+        "lng": "51.59179687500001"
+      }
     }
   ]
 }
